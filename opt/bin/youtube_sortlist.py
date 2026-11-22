@@ -150,7 +150,7 @@ def main(args):
         pubs_sec.append(pub.timestamp())
         dur = conv_sec(data[vid]['duration'][2:])
         durs.append(dur)
-        durs_sec.append(3600*dur[0]+60*dur[1]+dur[0])
+        durs_sec.append(3600*dur[0]+60*dur[1]+dur[2])
 
     if args.sort == 'none':
         indices = np.arange(len(video_ids))
