@@ -15,6 +15,7 @@ from googleapiclient import discovery
 
 CONFDIR = Path('~/.config/meflib/youtube').expanduser()
 SCOPES = ["https://www.googleapis.com/auth/youtube.readonly"]
+DATE_FMT = "%Y/%m/%d"
 
 
 def chunked(xs: list[str], n: int) -> Iterable[list[str]]:
@@ -151,6 +152,8 @@ def main(args):
         dur = conv_sec(data[vid]['duration'][2:])
         durs.append(dur)
         durs_sec.append(3600*dur[0]+60*dur[1]+dur[2])
+    pubs_sec = np.array(pubs_sec)
+    durs_sec = np.array(durs_sec)
 
     if args.sort == 'none':
         indices = np.arange(len(video_ids))
@@ -161,7 +164,19 @@ def main(args):
     if args.reverse:
         indices = indices[::-1]
 
-    for i, idx in enumerate(indices):
+    fil = np.ones_like(indices, dtype=bool)
+    if args.play_time is not None:
+        st_pt = args.play_time[0]*60
+        end_pt = args.play_time[1]*60
+        fil_pt = np.where((st_pt <= durs_sec[indices])*(durs_sec[indices] <= end_pt), True, False)
+        fil *= fil_pt
+    if args.date_time is not None:
+        st_date = datetime.strptime(args.date_time[0], DATE_FMT).timestamp()
+        end_date = datetime.strptime(args.date_time[1], DATE_FMT).timestamp()
+        fil_dt = np.where((st_date <= pubs_sec[indices])*(pubs_sec[indices] <= end_date), True, False)
+        fil *= fil_dt
+
+    for i, idx in enumerate(indices[fil]):
         vid = video_ids[idx]
         title = data[vid]['title']
         url = f'https://www.youtube.com/watch?v={vid}'
@@ -185,5 +200,9 @@ if __name__ == '__main__':
                         action='store_true')
     parser.add_argument('-p', '--playlistId', default=None,
                         help='specify the playlistId to show.')
+    parser.add_argument('-pt', '--play-time', help='play time range (min)',
+                        nargs=2, type=int)
+    parser.add_argument('-dt', '--date-time', help=f'publish time range ("{DATE_FMT.replace("%", "%%")}")',
+                        nargs=2, type=str)
     args = parser.parse_args()
     main(args)
