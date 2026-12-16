@@ -15,6 +15,13 @@ esac
 
 export XDG_CONFIG_HOME=~/.config
 
+# LESSのoption
+# 検索で大/小文字を区別しない，ファイル名と%表示，カラーシーケンス解釈
+if [[ -z $LESS ]]; then
+    export LESS="-iMR"
+fi
+
+# SHELL_INFO
 # sourceなら$0で行けるかと思ったけど，zshだとsourceでも$0がスクリプト名になる
 # ので，https://tkuchiki.hatenablog.com/entry/2014/05/08/222135 を参考にした
 # sourceならプロセスは変わらないので，$$でOK
@@ -77,13 +84,12 @@ alias c="cd"
 # check if already exists
 alias cp="cp -i"
 alias mv="mv -i"
-# make directory recursively
-alias mkdir="mkdir -p"
 # change the unit to human-readable one
 alias du="du -h"
 alias df="df -h"
-# useful options
+# use login shell
 alias su="su -l"
+# grep with color and exclude git dir
 alias grep="grep --color --exclude-dir=.git"
 # reload shell [https://qiita.com/takaesu_ug/items/c4de582c6f85a42817d8]
 alias reload="exec ${SHELL} -l"
