@@ -627,7 +627,7 @@ def get_conf_list(setting: dict[str, Any]) -> list[list[str]]:
                     res.append([f'{fy}', f'{dst}'])
     # other
     files = [
-            [ROOT/"config/git/gitignore_global", home/".gitignore_global"],
+            [ROOT/"config/git/gitignore_global", home/".config/git/gitignore"],
             [ROOT/"config/git/tigrc", home/".tigrc"],
             [ROOT/"config/screenrc", home/".screenrc"],
             [ROOT/"config/editorconfig", home/".editorconfig"],
